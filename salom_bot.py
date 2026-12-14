@@ -1,25 +1,24 @@
+import os
 import asyncio
 import logging
 from aiogram import Bot, Dispatcher, types
 from aiogram.filters.command import CommandStart
 
-# BotFather'dan olingan tokenni shu yerga qo'ying
-BOT_TOKEN = "SIZNING_BOT_TOKENINGIZ"
+BOT_TOKEN = os.getenv("BOT_TOKEN")
 
-# Loglarni sozlash
+if not BOT_TOKEN:
+    raise ValueError("BOT_TOKEN muhit o'zgaruvchisi (Environment Variable) topilmadi!")
+
 logging.basicConfig(level=logging.INFO)
 
-# Bot va Dispatcher obyektlarini yaratish
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 
-# /start buyrug'iga javob
 @dp.message(CommandStart())
 async def cmd_start(message: types.Message):
     user_name = message.from_user.first_name
     await message.answer(f"Assalomu alaykum, {user_name}! Salom botga xush kelibsiz!")
 
-# Boshqa barcha matnli xabarlarga javob
 @dp.message()
 async def echo_salom(message: types.Message):
     if message.text and "salom" in message.text.lower():
@@ -27,7 +26,6 @@ async def echo_salom(message: types.Message):
     else:
         await message.answer("Salom! Menga 'Salom' deb yozing.")
 
-# Botni ishga tushirish
 async def main():
     await dp.start_polling(bot)
 
